@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Tiempo de Videojuegos - Web de Puntajes</title>
+
+    <link rel="stylesheet" href="Style.css">
+    <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-content">
+            <div>
+                <h1 class="logo">
+                    <span>TIEMPO</span> DE VIDEOJUEGOS
+                </h1>
+
+                <p>Descubrí, analizá y puntuá videojuegos.</p>
+            </div>
+
+            <div class="user-area">
+                <span id="currentUserText">Visitante</span>
+
+                <button
+                    id="openAuthModal"
+                    class="header-auth-button"
+                    type="button"
+                >
+                    Ingresar / Registrarse
+                </button>
+
+                <button
+                    id="logoutButton"
+                    class="logout-button"
+                    type="button"
+                    hidden
+                >
+                    Cerrar sesión
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <h2>
+    <span class="hero-title">
+        Buscá juegos, filtrá por plataforma y consultá sus puntajes.
+    </span>
+
+    <span class="hero-subtitle">
+        Para puntuar, necesitás haber terminado al menos 100 videojuegos.
+    </span>
+</h2>
+        </section>
+
+        <section class="score-scale-section">
+            <div class="score-scale-text">
+                <p class="section-label">TIEMPO DE VIDEOJUEGOS</p>
+
+                <h2>Escala de Puntajes de la Página</h2>
+
+                <p>
+                    Antes de consultar o dejar una puntuación, podés ver este
+                    video para entender qué representa cada nota dentro de la
+                    escala.
+                </p>
+            </div>
+
+            <div class="video-container">
+                <iframe
+                    src="https://www.youtube-nocookie.com/embed/GvQbVvZlH4w"
+                    title="Tier List de Puntajes - Tiempo de Videojuegos"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                ></iframe>
+            </div>
+        </section>
+
+        <section class="filters">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Buscar un videojuego..."
+            >
+
+            <select id="platformFilter">
+                <option value="Todos">Todas las plataformas</option>
+                <option value="PlayStation 5">PlayStation 5</option>
+                <option value="Nintendo Switch 2">Nintendo Switch 2</option>
+                <option value="Nintendo Switch">Nintendo Switch</option>
+                <option value="PC">PC</option>
+                <option value="Xbox Series S/X">Xbox Series S/X</option>
+                <option value="Nintendo 64">Nintendo 64</option>
+                <option value="PlayStation 3">PlayStation 3</option>
+                <option value="PlayStation 4">PlayStation 4</option>
+                <option value="Xbox One">Xbox One</option>
+                <option value="Xbox 360">Xbox 360</option>
+                <option value="PlayStation">PlayStation</option>
+                <option value="PlayStation 2">PlayStation 2</option>
+                <option value="Nintendo GameCube">Nintendo GameCube</option>
+                <option value="Wii">Wii</option>
+                <option value="Super Nintendo">Super Nintendo</option>
+            </select>
+
+            <select id="sortFilter">
+                <option value="default">Ordenar por...</option>
+                <option value="highest">Mayor puntaje</option>
+                <option value="lowest">Menor puntaje</option>
+                <option value="name">Nombre A-Z</option>
+                <option value="oldest">Más antiguos</option>
+                <option value="newest">Más recientes</option>
+            </select>
+        </section>
+
+        <p id="gameCount"></p>
+
+        <section id="gamesContainer" class="games-container">
+            <!-- JavaScript crea las tarjetas acá -->
+        </section>
+
+        <nav
+            id="pagination"
+            class="pagination"
+            aria-label="Paginación de juegos"
+        ></nav>
+
+    </main>
+
+    <!-- Modal: requisito de 100 juegos -->
+    <div class="modal-overlay" id="eligibilityModal" aria-hidden="true">
+        <section class="modal">
+            <button
+                class="close-button"
+                id="closeEligibilityModal"
+                type="button"
+            >
+                ×
+            </button>
+
+            <p class="modal-label">Sistema de puntuación</p>
+
+            <h2 id="selectedGameName">Puntuar juego</h2>
+
+            <p class="modal-text">
+                Para mantener puntajes hechos por personas con experiencia,
+                necesitamos confirmar algo antes de continuar.
+            </p>
+
+            <p class="question">
+                ¿Terminaste al menos 100 videojuegos?
+            </p>
+
+            <div class="modal-actions" id="eligibilityChoices">
+                <button
+                    class="button button-primary"
+                    id="answerYes"
+                    type="button"
+                >
+                    Sí, terminé más de 100
+                </button>
+
+                <button
+                    class="button button-secondary"
+                    id="answerNo"
+                    type="button"
+                >
+                    No todavía
+                </button>
+            </div>
+
+            <p class="form-message" id="eligibilityMessage"></p>
+        </section>
+    </div>
+
+    <!-- Modal: formulario de puntuación -->
+    <div class="modal-overlay" id="ratingModal" aria-hidden="true">
+        <section class="modal modal-large">
+            <button
+                class="close-button"
+                id="closeRatingModal"
+                type="button"
+            >
+                ×
+            </button>
+
+            <p class="modal-label">Nueva puntuación</p>
+
+            <h2 id="ratingGameTitle">Juego seleccionado</h2>
+
+            <form id="ratingForm">
+
+                <div class="form-group">
+                    <label>¿Terminaste la historia principal?</label>
+
+                    <div class="radio-group">
+                        <label>
+                            <input
+                                type="radio"
+                                name="finishedMain"
+                                value="yes"
+                                required
+                            >
+                            Sí
+                        </label>
+
+                        <label>
+                            <input
+                                type="radio"
+                                name="finishedMain"
+                                value="no"
+                            >
+                            No
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="playedPlatform">
+                        ¿En qué plataforma lo jugaste?
+                    </label>
+
+                    <select id="playedPlatform" required>
+                        <option value="">
+                            Seleccioná una plataforma
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="playedYear">
+                        ¿En qué año jugaste este juego?
+                    </label>
+
+                    <select id="playedYear" required>
+                        <option value="">
+                            Seleccioná un año
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="hoursPlayed">
+                        Horas aproximadas jugadas
+                    </label>
+
+                    <input
+                        type="number"
+                        id="hoursPlayed"
+                        min="1"
+                        max="999"
+                        placeholder="Ejemplo: 35"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="userRating">
+                        Tu puntaje del 1 al 100
+                    </label>
+
+                    <input
+                        type="number"
+                        id="userRating"
+                        min="1"
+                        max="100"
+                        placeholder="Ejemplo: 94"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="userReview">
+                        ¿Por qué le das ese puntaje?
+                    </label>
+
+                    <textarea
+                        id="userReview"
+                        rows="5"
+                        minlength="20"
+                        placeholder="Escribí una reseña de al menos 20 caracteres..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button
+                    class="button button-primary submit-button"
+                    type="submit"
+                >
+                    Enviar puntuación
+                </button>
+
+                <p class="form-message" id="ratingMessage"></p>
+            </form>
+        </section>
+    </div>
+
+    <!-- Modal: reviews del juego -->
+    <div class="modal-overlay" id="reviewsModal" aria-hidden="true">
+        <section class="modal modal-large">
+            <button
+                class="close-button"
+                id="closeReviewsModal"
+                type="button"
+            >
+                ×
+            </button>
+
+            <p class="modal-label">Opiniones de usuarios</p>
+
+            <h2 id="reviewsGameTitle">Reviews del juego</h2>
+
+            <p class="reviews-count" id="reviewsCount"></p>
+
+            <div id="reviewsContainer" class="reviews-list">
+                <!-- JavaScript agrega las reviews acá -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal: iniciar sesión / registro -->
+    <div class="modal-overlay" id="authModal" aria-hidden="true">
+        <section class="modal auth-modal">
+            <button
+                class="close-button"
+                id="closeAuthModal"
+                type="button"
+            >
+                ×
+            </button>
+
+            <p class="modal-label">Cuenta de usuario</p>
+
+            <div class="auth-tabs">
+                <button
+                    class="auth-tab active"
+                    id="showLogin"
+                    type="button"
+                >
+                    Iniciar sesión
+                </button>
+
+                <button
+                    class="auth-tab"
+                    id="showRegister"
+                    type="button"
+                >
+                    Crear cuenta
+                </button>
+            </div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginEmail">Correo electrónico</label>
+
+                    <input type="email" id="loginEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+
+                    <input
+                        type="password"
+                        id="loginPassword"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="button button-primary submit-button"
+                    type="submit"
+                >
+                    Iniciar sesión
+                </button>
+
+                <p class="form-message" id="loginMessage"></p>
+            </form>
+
+            <form id="registerForm" class="auth-form" hidden>
+                <div class="form-group">
+                    <label for="registerUsername">
+                        Nombre de usuario
+                    </label>
+
+                    <input
+                        type="text"
+                        id="registerUsername"
+                        minlength="3"
+                        maxlength="20"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">
+                        Contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="registerPassword"
+                        minlength="4"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPasswordConfirm">
+                        Repetí la contraseña
+                    </label>
+
+                    <input
+                        type="password"
+                        id="registerPasswordConfirm"
+                        minlength="4"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="completedGames">
+                        ¿Cuántos videojuegos terminaste aproximadamente?
+                    </label>
+
+                    <input
+                        type="number"
+                        id="completedGames"
+                        min="0"
+                        max="9999"
+                        required
+                    >
+                </div>
+
+                <button
+                    class="button button-primary submit-button"
+                    type="submit"
+                >
+                    Crear cuenta
+                </button>
+
+                <p class="form-message" id="registerMessage"></p>
+            </form>
+        </section>
+    </div>
+
+    <footer>
+    <div class="footer-content">
+        <p class="footer-title">SEGUÍ A TIEMPO DE VIDEOJUEGOS</p>
+
+        <div class="social-links">
+            <a
+                href="https://www.youtube.com/@TiempodeVideojuegos"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link youtube"
+            >
+                <i class="fa-brands fa-youtube"></i>
+                <span>Tiempo de Videojuegos</span>
+            </a>
+
+            <a
+                href="https://www.youtube.com/@TiempodeVideojuegosLives"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link youtube"
+            >
+                <i class="fa-brands fa-youtube"></i>
+                <span>Tiempo de Videojuegos Lives</span>
+            </a>
+
+            <a
+                href="https://www.twitch.tv/tiempodevideojuegosok"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link twitch"
+            >
+                <i class="fa-brands fa-twitch"></i>
+                <span>tiempodevideojuegosok</span>
+            </a>
+
+            <a
+                href="https://www.tiktok.com/@tiempodevideojuegosok"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link tiktok"
+            >
+                <i class="fa-brands fa-tiktok"></i>
+                <span>tiempodevideojuegosok</span>
+            </a>
+
+            <a
+                href="https://www.instagram.com/emiliostandup/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="social-link instagram"
+            >
+                <i class="fa-brands fa-instagram"></i>
+                <span>Emiliostandup</span>
+            </a>
+        </div>
+
+        <p class="footer-project">
+            Proyecto de prueba  para Emilio Moreira.
+        </p>
+    </div>
+</footer>
+
+    <script src="Script.js"></script>
+</body>
+</html>
